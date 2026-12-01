@@ -69,7 +69,8 @@
     "680768104678031986",
     "680768104678032077",
     "680768104678032092",
-    "680768104678033005"
+    "680768104678033005",
+    "680768104678034389"
   ],
   "seen_codes": [
     "BUNNYSUA1015",
@@ -114,7 +115,9 @@
     "R054-yAKqh0",
     "NqXQiU44ohc",
     "qNb_nqpQHzg",
-    "lQTs-6zIcJU"
+    "lQTs-6zIcJU",
+    "eFq-seTwGRc",
+    "ZcqHOWjBCaA"
   ],
   "yt_ready": [
     "UCEOaB76vS9RfiAwEzxB8QGw"
@@ -148,13 +151,15 @@
     "3969",
     "3982",
     "3991",
-    "3995"
+    "3995",
+    "3996"
   ],
   "patch_sent": [
     "official:13.1",
     "official:13.2",
     "official:13.2a",
-    "official:13.2b"
+    "official:13.2b",
+    "official:13.2c"
   ],
   "official_ready": true,
   "official_fail": 0,
