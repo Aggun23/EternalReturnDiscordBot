@@ -171,8 +171,8 @@
   "gemini_model": "gemini-3.6-flash",
   "yt_api_scan": {
     "rules": 3,
-    "at": 1795598319,
-    "videos": 2378,
-    "added": 161
+    "at": 1796203257,
+    "videos": 2386,
+    "added": 0
   }
 }
