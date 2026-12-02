@@ -227,6 +227,13 @@ patchnotes.json                          (자동 생성) /패치노트용: 최�
 요약은 **코렐라인 말투**(반말)로 쓰고, 상향이면 **무죄**, 하향이면 **유죄**, 섞여 있으면 **판결 보류**라고 해요. 예: `🔴▼ 루치아 — 유죄. 레벨 당 체력이 깎였어.`
 패치에서 **코렐라인**이 바뀌면 코렐라인 본인이 한마디 해요: 상향이면 기분 좋은 말, 하향이면 투덜투덜, 섞이면 판결 보류 (`/패치노트` 첫 화면, `/패치노트 이름:코렐라인`, `/패치노트 이름:실험체`).
 
+**상향·하향 화살표를 초록·빨강 그림으로 (선택)**
+디스코드 기본 이모지에는 초록 위 화살표·빨강 아래 화살표가 따로 없어서 기본은 `🟢▲` / `🔴▼`예요. 화살표 하나로 보이게 하려면 그림을 봇 이모지로 올려요.
+1. 개발자 포털 → 내 앱 → 왼쪽 **Emojis** → **Upload Emoji** → `er_up.png`, `er_down.png` 올리기 (이름은 `er_up`, `er_down`)
+2. 올린 이모지 옆 ID를 복사해서 `<:er_up:ID>`, `<:er_down:ID>` 모양으로 만들기 (예: `<:er_up:1311111111111111111>`)
+3. Cloudflare Worker → **Settings → Variables and Secrets** → Text로 `ARROW_UP` = `<:er_up:ID>`, `ARROW_DOWN` = `<:er_down:ID>` → **Deploy**(저장) 누르기
+- 비우면 다시 `🟢▲` / `🔴▼`로 돌아가요. 다른 이모지(예: `⏫`)를 넣어도 돼요.
+
 1. [Google AI Studio](https://aistudio.google.com/apikey)에서 API 키를 만들어요 (카드 등록 없이 무료 사용량 안에서 써요).
 2. 저장소 **Settings → Secrets and variables → Actions → Secrets** 탭 → `GEMINI_API_KEY` = 그 키. (코드나 채팅에 붙여넣지 말고 Secret에만 넣어요.)
 3. 다음 실행부터 최신 글 → 지난 글 순서로 요약이 붙어요.
@@ -318,6 +325,43 @@ Worker가 영상 알림을 올리고 **1~5분 뒤에 다시 확인**해서, 카�
 - 무료 한도는 하루 10,000이고, 한 번 훑는 데 영상 50개당 1씩(채널 전체 약 30~50) 써요.
 - 유튜브 RSS가 고장 났는데 Worker 목록도 없을 때 최근 영상 확인에도 이 키를 써요.
 - 잘 되는지는 **Run workflow → check** 로그의 `유튜브 전체 훑기 (YouTube Data API): 키 정상` 줄로 볼 수 있어요. 키에 문제가 있으면 무엇을 고치면 되는지 같이 나와요 (API를 안 켰음, 키 제한, 오늘 사용량 초과 등).
+
+## GitHub 알림 봇을 제때 돌리기 (30분마다 깨우기)
+
+`er-news.yml`은 30분마다 돌도록 되어 있지만, GitHub가 무료 예약 실행을 붐빌 때 건너뛰어서 **실제로는 몇 시간에 한 번**만 도는 일이 많아요. 그러면 패치노트·점검·쿠폰 공지가 그만큼 늦게 와요.
+**GitHub 토큰**을 Cloudflare Worker에 넣어 두면, Worker(5분마다 도는 Cron Trigger)가 **30분마다 알림 봇을 직접 실행**시켜요.
+- 그사이 예약 실행이 제때 돌았으면 안 깨워요. 두 실행이 겹쳐도 워크플로의 `concurrency` 설정 때문에 차례로 돌아서 알림이 두 번 오지 않아요.
+- 공개 저장소라 GitHub Actions는 무료예요. 한 번 실행은 10~30초 걸려요.
+- 원래 예약 실행도 그대로 둬서, 토큰이 만료돼도 지금처럼은 돌아요.
+
+**1. GitHub 토큰 만들기**
+1. GitHub 오른쪽 위 프로필 사진 → **Settings** → 왼쪽 맨 아래 **Developer settings**
+2. **Personal access tokens → Fine-grained tokens** → **Generate new token**
+3. 입력
+   - **Token name**: 아무거나 (예: `er-bot-wake`)
+   - **Expiration**: 원하는 기한 (예: 1년). 기한이 지나면 새로 만들어 다시 넣어야 해요. GitHub가 만료 전에 메일로도 알려 줘요.
+   - **Repository access**: **Only select repositories** → `EternalReturnDiscordBot`만 선택
+   - **Permissions → Repository permissions → Actions**: **Read and write** (나머지는 건드리지 않아도 돼요. Metadata는 자동으로 Read-only가 붙어요)
+4. **Generate token** → `github_pat_…`로 시작하는 토큰 복사 (이 화면을 벗어나면 다시 못 봐요. 채팅이나 코드에 붙여넣지 마세요)
+
+**2. Cloudflare에 넣기**
+1. Worker → **Settings → Variables and Secrets** → **Add**
+   | 이름 | 종류 | 값 |
+   |---|---|---|
+   | `GITHUB_TOKEN` | **Secret** | 1번에서 복사한 토큰 |
+2. 새 `worker.js`를 **Edit code**에 붙여넣고 **Deploy**
+3. 5~10분 뒤 `https://er-bot.내아이디.workers.dev/youtube` 를 열면 맨 아래에 이렇게 나와요
+   ```
+   GitHub 알림 봇 깨우기: 켜짐 (내아이디/EternalReturnDiscordBot · er-news.yml · 30분마다)
+     마지막 실행: 12/02 12:30 (한국 시간)
+     마지막으로 깨운 때: 12/02 13:00 (지금까지 1번)
+     토큰 만료: 2027-12-02 00:00:00 UTC
+   ```
+   GitHub **Actions** 탭에도 `workflow_dispatch`로 실행된 기록이 30분마다 생겨요.
+
+- 저장소 이름은 `DATA_URL`에서 알아서 읽어요. 안 되면 `GITHUB_REPO` = `내아이디/EternalReturnDiscordBot`를 Text로 추가하세요.
+- 간격을 바꾸려면 `GITHUB_WAKE_MINUTES` (기본 30, 최소 10).
+- 오류가 나면 상태 페이지에 이유가 나와요: 토큰이 틀렸거나 만료됨 / 저장소 선택·Actions 권한 부족 / 워크플로 파일 이름. 만료 2주 전부터 "○일 남았어요"가 떠요.
 
 ## 알림을 봇 계정으로 올리기 (추천)
 
