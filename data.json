@@ -1,5 +1,5 @@
 {
- "updated": 1796196268,
+ "updated": 1796267765,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -148,6 +148,18 @@
   }
  ],
  "skins": [
+  {
+   "id": "yt:NYeB4iUT140",
+   "title": "제작소 영웅 스킨 춤 동작 모음집!",
+   "url": "https://www.youtube.com/shorts/NYeB4iUT140",
+   "date": 1796266824,
+   "source": "youtube",
+   "kind": "쇼츠",
+   "text": "성전의 에스텔이 드디어 다음 주 찾아옵니다!\n그전에 그동안 출시된 제작소 영웅 스킨의 춤 동작을 한 번 복습해 볼까요?!",
+   "chars": [
+    "에스텔"
+   ]
+  },
   {
    "id": "yt:qfXs36fnFuU",
    "title": "이단 추적 개시! #이터널리턴 #시즌13 #글로리",
@@ -5174,6 +5186,14 @@
  ],
  "videos": [
   {
+   "id": "NYeB4iUT140",
+   "title": "제작소 영웅 스킨 춤 동작 모음집!",
+   "url": "https://www.youtube.com/shorts/NYeB4iUT140",
+   "date": 1796266824,
+   "kind": "쇼츠",
+   "source": "youtube"
+  },
+  {
    "id": "2G22_oC-pg8",
    "title": "[메이사] 실험체 백과사전",
    "url": "https://www.youtube.com/watch?v=2G22_oC-pg8",
@@ -5643,14 +5663,6 @@
    "url": "https://www.youtube.com/watch?v=UQEAOFfEzYo",
    "date": 1779764400,
    "kind": "영상",
-   "source": "youtube"
-  },
-  {
-   "id": "BsNLTsp4Qus",
-   "title": "메이드, 때때로 폭발.. #이터널리턴 #시즌11 #신규스킨",
-   "url": "https://www.youtube.com/shorts/BsNLTsp4Qus",
-   "date": 1779591600,
-   "kind": "쇼츠",
    "source": "youtube"
   }
  ]
