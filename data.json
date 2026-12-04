@@ -1,5 +1,5 @@
 {
- "updated": 1796354158,
+ "updated": 1796364965,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -16,6 +16,15 @@
   "판다왔쇼우": "쇼우"
  },
  "coupons": [
+  {
+   "code": "ER2026END",
+   "reward": "200 이벤트 NP (7일) + 일반 시즌 조각팩 5개 + 2,000 A-Coin + XP 부스트 1일 + ER Point 부스트 1일",
+   "valid": "12월 7일 05:00 (KST)",
+   "expires": 1796587200,
+   "date": 1796364471,
+   "title": "12월의 시작, 연말 기념 쿠폰",
+   "url": "https://store.steampowered.com/news/app/1049590/view/680768739393668066?l=koreana"
+  },
   {
    "code": "S13GLORYSTART",
    "reward": "200 이벤트 NP (7일) + 연구소 데이터 박스 1개 + A-Coin 주머니 3개 + XP 부스트 7일 + A-Coin 부스트 7일 + 일반 시즌 조각팩 5개",
