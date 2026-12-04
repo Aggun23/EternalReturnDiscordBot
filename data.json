@@ -1,5 +1,5 @@
 {
- "updated": 1796267765,
+ "updated": 1796354158,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -148,6 +148,18 @@
   }
  ],
  "skins": [
+  {
+   "id": "yt:KYt-y2bRaj0",
+   "title": "기사단장 에스텔, 앞장서겠습니다!",
+   "url": "https://www.youtube.com/shorts/KYt-y2bRaj0",
+   "date": 1796353200,
+   "source": "youtube",
+   "kind": "쇼츠",
+   "text": "신의 방패로서, 당신을 지키겠습니다!\n성전의 영웅 에스텔이 성국의 평화를 지키기 위해 루미아 섬에 찾아옵니다!",
+   "chars": [
+    "에스텔"
+   ]
+  },
   {
    "id": "yt:NYeB4iUT140",
    "title": "제작소 영웅 스킨 춤 동작 모음집!",
@@ -5186,6 +5198,14 @@
  ],
  "videos": [
   {
+   "id": "KYt-y2bRaj0",
+   "title": "기사단장 에스텔, 앞장서겠습니다!",
+   "url": "https://www.youtube.com/shorts/KYt-y2bRaj0",
+   "date": 1796353200,
+   "kind": "쇼츠",
+   "source": "youtube"
+  },
+  {
    "id": "NYeB4iUT140",
    "title": "제작소 영웅 스킨 춤 동작 모음집!",
    "url": "https://www.youtube.com/shorts/NYeB4iUT140",
@@ -5655,14 +5675,6 @@
    "url": "https://www.youtube.com/shorts/TTYcDNN3PKw",
    "date": 1780714800,
    "kind": "쇼츠",
-   "source": "youtube"
-  },
-  {
-   "id": "UQEAOFfEzYo",
-   "title": "당신과 나의 네코마츠리 이렘 미리보기 #이터널리턴 #시즌11 #신규스킨",
-   "url": "https://www.youtube.com/watch?v=UQEAOFfEzYo",
-   "date": 1779764400,
-   "kind": "영상",
    "source": "youtube"
   }
  ]
