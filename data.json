@@ -1,5 +1,5 @@
 {
- "updated": 1796364965,
+ "updated": 1796440857,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -157,6 +157,18 @@
   }
  ],
  "skins": [
+  {
+   "id": "yt:dSxWl5WGpaE",
+   "title": "신입생인가요? #이터널리턴 #시즌13 #신규스킨",
+   "url": "https://www.youtube.com/shorts/dSxWl5WGpaE",
+   "date": 1796439629,
+   "source": "youtube",
+   "kind": "쇼츠",
+   "text": "칼라의 새로운 스킨 하이틴 피스 칼라를 소개 합니다.",
+   "chars": [
+    "칼라"
+   ]
+  },
   {
    "id": "yt:KYt-y2bRaj0",
    "title": "기사단장 에스텔, 앞장서겠습니다!",
@@ -5207,6 +5219,14 @@
  ],
  "videos": [
   {
+   "id": "dSxWl5WGpaE",
+   "title": "신입생인가요? #이터널리턴 #시즌13 #신규스킨",
+   "url": "https://www.youtube.com/shorts/dSxWl5WGpaE",
+   "date": 1796439629,
+   "kind": "쇼츠",
+   "source": "youtube"
+  },
+  {
    "id": "KYt-y2bRaj0",
    "title": "기사단장 에스텔, 앞장서겠습니다!",
    "url": "https://www.youtube.com/shorts/KYt-y2bRaj0",
@@ -5675,14 +5695,6 @@
    "title": "뭐? \"크레이버\"에 대해 알고 있냐고?",
    "url": "https://www.youtube.com/shorts/lsxz8XCyLsc",
    "date": 1781665200,
-   "kind": "쇼츠",
-   "source": "youtube"
-  },
-  {
-   "id": "TTYcDNN3PKw",
-   "title": "펜리르! 여기는 골목길이다. #이터널리턴 #시즌11 #신규스킨",
-   "url": "https://www.youtube.com/shorts/TTYcDNN3PKw",
-   "date": 1780714800,
    "kind": "쇼츠",
    "source": "youtube"
   }
