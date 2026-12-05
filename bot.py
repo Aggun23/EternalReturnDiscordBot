@@ -388,11 +388,26 @@ def keyword_list(name):
     return _split_list(value)
 
 
+def _squash(s):
+    return re.sub(r"\s+", "", (s or "").lower())
+
+
 def contains_any(text, words):
+    """띄어쓰기는 무시하고 찾음 ("루미아 마스터 클래스" = "루미아 마스터클래스" = "루미아마스터클래스")."""
     if "*" in words:
         return True
-    text = (text or "").lower()
-    return next((w for w in words if w.lower() in text), None)
+    text = _squash(text)
+    return next((w for w in words if _squash(w) and _squash(w) in text), None)
+
+
+def exclude_list(name):
+    """빼는 단어는 GitHub 변수와 bot.py 기본값을 합쳐서 씀 (변수가 옛날 값이어도 bot.py에 새로 넣은 단어가 먹게).
+    변수를 none / off / - 로 두면 하나도 안 뺌."""
+    value = setting(name)
+    if value.lower() in ("none", "off", "-"):
+        return []
+    words = _split_list(value)
+    return words + [w for w in _split_list(DEFAULTS.get(name, "")) if w not in words]
 
 
 # ---------------------------------------------------------------- Steam 공지
@@ -2019,6 +2034,8 @@ def collect_youtube(data, videos, cfg):
                 "id": f"yt:{v['id']}", "title": v["title"], "url": v["url"], "date": date,
                 "source": "youtube", "kind": kind, "text": _clip(v.get("description", ""), 300),
             })
+    if cfg["yt_exclude"]:  # 빼는 단어를 나중에 넣었으면 /영상 목록에 이미 들어간 것도 뺌
+        data["videos"] = [v for v in data["videos"] if v.get("source") != "youtube" or not contains_any(v.get("title"), cfg["yt_exclude"])]
 
 
 def load_data():
@@ -2373,7 +2390,7 @@ def load_config():
         "window_days": window,
         "channels": [] if channels_raw.lower() in ("off", "none", "-") else _split_list(channels_raw),
         "yt_keywords": keyword_list("YOUTUBE_KEYWORDS"),
-        "yt_exclude": keyword_list("YOUTUBE_EXCLUDE"),
+        "yt_exclude": exclude_list("YOUTUBE_EXCLUDE"),
         "shorts": setting("YOUTUBE_SHORTS").lower() not in ("off", "false", "0", "no"),
         "remind_hours": remind,
         "worker_url": worker_base(os.environ.get("WORKER_URL", "")),

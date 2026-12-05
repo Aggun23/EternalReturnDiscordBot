@@ -91,7 +91,7 @@ patchnotes.json                          (자동 생성) /패치노트용: 최�
 | `SEASON_WINDOW_DAYS` | `21` | 새 시즌 소식을 받을 기간(일). `0`이면 새 시즌 소식 끔 |
 | `YOUTUBE_CHANNELS` | 이터널 리턴 한국 채널 | 채널 주소를 쉼표로 여러 개. `off`면 유튜브 알림 끔 |
 | `YOUTUBE_KEYWORDS` | `스킨,시즌,미리보기,미리 보기,찾아옵니다` | 제목/설명에 이 단어가 있는 영상을 보냄 |
-| `YOUTUBE_EXCLUDE` | `KEL,마스터즈,서포트 패키지,비하인드,슈퍼컵,Masters,내셔널 리그` | 제목에 이 단어가 있으면 안 보냄 (대회 영상) |
+| `YOUTUBE_EXCLUDE` | `KEL,마스터즈,서포트 패키지,비하인드,슈퍼컵,Masters,내셔널 리그,랭크,루미아 마스터 클래스,루미아 마스터` | 제목에 이 단어가 있으면 안 보냄 (대회·방송 영상). 변수에 넣은 단어는 `bot.py`/`worker.js` 기본값과 **합쳐서** 써요 (기본값을 다 끄려면 `none`). 띄어쓰기는 무시하고 비교해요 |
 | `YOUTUBE_SHORTS` | `on` | `off`면 쇼츠 제외 |
 | `COUPON_REMIND_HOURS` | `24` | 쿠폰 마감 몇 시간 전에 다시 알릴지. `0`이면 끔 |
 | `PATCH_SOURCE` | `official` | 패치노트·핫픽스를 어디서 받을지. `official` = 공식 홈페이지 / `steam` = 예전처럼 Steam 공지 |
@@ -264,6 +264,7 @@ patchnotes.json                          (자동 생성) /패치노트용: 최�
    | `DISCORD_BOT_TOKEN` | Secret (추천) | 봇 토큰. 유튜브 알림 글도 개발자 포털 봇 이름·사진으로 |
 3. Worker → **Settings → Trigger Events**(또는 Triggers) → **Add → Cron Triggers** → Cron 식에 `*/5 * * * *` (5분마다) → 저장
 4. (선택) 영상 기준을 바꾸려면 2번처럼 `YOUTUBE_KEYWORDS`, `YOUTUBE_EXCLUDE`, `YOUTUBE_SHORTS`를 Text로 추가 (뜻은 위 설정 표와 같아요)
+   - 실시간 영상 알림은 **Worker가** 판단해요. 지금 어떤 단어를 쓰는지는 `/youtube` 상태 페이지 맨 위 '받는 단어 / 빼는 단어' 줄에 나와요. Cloudflare 변수에 같은 이름이 있으면 `worker.js` 기본값보다 그게 우선이에요 (빼는 단어는 둘을 합침).
 5. 새 `worker.js`를 붙여넣고 **Deploy** 했는지 확인
 6. 브라우저로 `https://er-bot.내아이디.workers.dev/youtube` 를 열어서 상태 확인. 5~10분 뒤 다시 열었을 때 이렇게 보이면 끝이에요.
    ```
