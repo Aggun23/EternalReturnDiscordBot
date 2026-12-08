@@ -1,5 +1,5 @@
 {
- "updated": 1796527561,
+ "updated": 1796699458,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -157,6 +157,30 @@
   }
  ],
  "skins": [
+  {
+   "id": "yt:urnZcFknV-g",
+   "title": "성전의 영웅 에스텔 미리보기 | 이터널 리턴",
+   "url": "https://www.youtube.com/watch?v=urnZcFknV-g",
+   "date": 1796698838,
+   "source": "youtube",
+   "kind": "영상",
+   "text": "“빛이 저물지 않도록 지키는 것. 그게 제 사명이에요!”  \n\n성전의 영웅 에스텔은 13.3 업데이트 이후 만나실 수 있습니다.",
+   "chars": [
+    "에스텔"
+   ]
+  },
+  {
+   "id": "steam:680768739393670005",
+   "title": "[신규 스킨] 성전의 영웅 에스텔 미리 보기",
+   "url": "https://store.steampowered.com/news/app/1049590/view/680768739393670005?l=koreana",
+   "date": 1796698821,
+   "source": "steam",
+   "kind": "공지",
+   "text": "안녕하세요. 루미아 섬의 생존자 여러분,\n[신규 스킨] 성전의 영웅 에스텔 영상이 공개되었습니다.\n\n스킨명 : 성전의 영웅 에스텔\n등급 : 영웅 (Epic)\n출시일 : 12/10 (목) 점검 후(글로리 토큰 교환 상품)",
+   "chars": [
+    "에스텔"
+   ]
+  },
   {
    "id": "yt:aQfiJZxicaY",
    "title": "기사의 가장 중요한 덕목은... #이터널리턴 #시즌13 #신규스킨",
@@ -5230,6 +5254,14 @@
   }
  ],
  "videos": [
+  {
+   "id": "urnZcFknV-g",
+   "title": "성전의 영웅 에스텔 미리보기 | 이터널 리턴",
+   "url": "https://www.youtube.com/watch?v=urnZcFknV-g",
+   "date": 1796698838,
+   "kind": "영상",
+   "source": "youtube"
+  },
   {
    "id": "aQfiJZxicaY",
    "title": "기사의 가장 중요한 덕목은... #이터널리턴 #시즌13 #신규스킨",
