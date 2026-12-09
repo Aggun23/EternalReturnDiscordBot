@@ -1,5 +1,5 @@
 {
- "updated": 1796699458,
+ "updated": 1796804794,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -4973,6 +4973,13 @@
  ],
  "patches": [
   {
+   "id": "official:4006",
+   "title": "2026.12.10 - 13.3 패치노트",
+   "url": "https://playeternalreturn.com/posts/news/4006",
+   "date": 1796803200,
+   "kind": "패치노트"
+  },
+  {
    "id": "official:3998",
    "title": "13.2d 핫픽스",
    "url": "https://playeternalreturn.com/posts/news/3998",
@@ -5243,13 +5250,6 @@
    "title": "11.3c 핫픽스",
    "url": "https://playeternalreturn.com/posts/news/3620",
    "date": 1780380660,
-   "kind": "핫픽스"
-  },
-  {
-   "id": "official:3614",
-   "title": "11.3b 핫픽스",
-   "url": "https://playeternalreturn.com/posts/news/3614",
-   "date": 1780036440,
    "kind": "핫픽스"
   }
  ],
