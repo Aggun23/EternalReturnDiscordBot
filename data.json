@@ -1,5 +1,5 @@
 {
- "updated": 1796880058,
+ "updated": 1796908771,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -5267,6 +5267,22 @@
  ],
  "videos": [
   {
+   "id": "m1oU1WYspIg",
+   "title": "12월 23일 콜라보 시작! 이터널 리턴 X DJMAX RESPECT Vㅣ내 손을 잡아봐. 이터널 리턴을 하게 될 거야.",
+   "url": "https://www.youtube.com/shorts/m1oU1WYspIg",
+   "date": 1796904934,
+   "kind": "쇼츠",
+   "source": "youtube"
+  },
+  {
+   "id": "IboNOpRWTas",
+   "title": "12월 23일 콜라보 시작! 이터널 리턴 X DJMAX RESPECT Vㅣ내 손을 잡아봐. 이터널 리턴을 하게 될 거야.",
+   "url": "https://www.youtube.com/watch?v=IboNOpRWTas",
+   "date": 1796904910,
+   "kind": "영상",
+   "source": "youtube"
+  },
+  {
    "id": "urnZcFknV-g",
    "title": "성전의 영웅 에스텔 미리보기 | 이터널 리턴",
    "url": "https://www.youtube.com/watch?v=urnZcFknV-g",
@@ -5728,14 +5744,6 @@
    "url": "https://www.youtube.com/watch?v=Kott3PrXAD4",
    "date": 1781838000,
    "kind": "영상",
-   "source": "youtube"
-  },
-  {
-   "id": "lsxz8XCyLsc",
-   "title": "뭐? \"크레이버\"에 대해 알고 있냐고?",
-   "url": "https://www.youtube.com/shorts/lsxz8XCyLsc",
-   "date": 1781665200,
-   "kind": "쇼츠",
    "source": "youtube"
   }
  ]
