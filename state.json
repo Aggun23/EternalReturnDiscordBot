@@ -180,7 +180,8 @@
     "3995",
     "3996",
     "3998",
-    "4006"
+    "4006",
+    "4014"
   ],
   "patch_sent": [
     "official:13.1",
@@ -189,7 +190,8 @@
     "official:13.2b",
     "official:13.2c",
     "official:13.2d",
-    "official:13.3"
+    "official:13.3",
+    "official:13.3a"
   ],
   "official_ready": true,
   "official_fail": 0,
