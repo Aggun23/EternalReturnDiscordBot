@@ -1,5 +1,5 @@
 {
- "updated": 1797218156,
+ "updated": 1797333058,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -16,6 +16,28 @@
   "판다왔쇼우": "쇼우"
  },
  "coupons": [
+  {
+   "code": "HOF2026ZEROJIN",
+   "reward": "2024 내셔널 리그 우승 기념 이모티콘/프로필 아이콘 + 2,000 A코인 + 일반 시즌 조각팩 10개",
+   "valid": "12/31 23:59",
+   "expires": 1798729140,
+   "date": 1797332918,
+   "title": "직접 등록",
+   "url": null,
+   "source": "manual",
+   "by": "Faublean"
+  },
+  {
+   "code": "ESPORTSOF2026",
+   "reward": "200 이벤트 NP(7일) + XP 부스트(1일) +  A코인 부스트(1일)",
+   "valid": "12/31 23:59",
+   "expires": 1798729140,
+   "date": 1797332892,
+   "title": "직접 등록",
+   "url": null,
+   "source": "manual",
+   "by": "Faublean"
+  },
   {
    "code": "ER2026END",
    "reward": "200 이벤트 NP (7일) + 일반 시즌 조각팩 5개 + 2,000 A-Coin + XP 부스트 1일 + ER Point 부스트 1일",
@@ -42,28 +64,6 @@
    "date": 1794997543,
    "title": "2026 대한민국 게임대상 ‘이스포츠 발전상’ 수상 기념 쿠폰",
    "url": "https://store.steampowered.com/news/app/1049590/view/680767470935474317?l=koreana"
-  },
-  {
-   "code": "S13D7GLORY",
-   "reward": "럭키박스 + EP부스트1일 + A-COIN + 검은상자",
-   "valid": "11.18",
-   "expires": 1795013940,
-   "date": 1794369302,
-   "title": "직접 등록",
-   "url": null,
-   "source": "manual",
-   "by": "Fablean"
-  },
-  {
-   "code": "GLORYBLAIR",
-   "reward": "럭키박스 + EP부스트1일 + A-COIN +  검은상자",
-   "valid": "11/18",
-   "expires": 1795013940,
-   "date": 1794369252,
-   "title": "직접 등록",
-   "url": null,
-   "source": "manual",
-   "by": "Fablean"
   },
   {
    "code": "SEASON13GLORY",
