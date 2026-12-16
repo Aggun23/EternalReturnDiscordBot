@@ -1,5 +1,5 @@
 {
- "updated": 1797333058,
+ "updated": 1797391857,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -5267,6 +5267,14 @@
  ],
  "videos": [
   {
+   "id": "FC1NtyaDIWQ",
+   "title": "우리가 함께 만들어 나갈 미래를 위해!ㅣ이터널 리턴 X DJMAX Respect V",
+   "url": "https://www.youtube.com/shorts/FC1NtyaDIWQ",
+   "date": 1797390056,
+   "kind": "쇼츠",
+   "source": "youtube"
+  },
+  {
    "id": "jOueehtNIRc",
    "title": "까마귀나 뱀... 아니면 윌슨... 좋아하세요?ㅣ이터널 리턴 X DJMAX Respect V",
    "url": "https://www.youtube.com/shorts/jOueehtNIRc",
@@ -5735,14 +5743,6 @@
    "title": "경력 있는 신입 메이드 #이터널리턴 #시즌11 #스킨케어",
    "url": "https://www.youtube.com/shorts/zYOCy8r-gig",
    "date": 1782010800,
-   "kind": "쇼츠",
-   "source": "youtube"
-  },
-  {
-   "id": "YKHDJoltdl8",
-   "title": "다시 설레이기 시작했어 #이터널리턴 #시즌11 #신규스킨",
-   "url": "https://www.youtube.com/shorts/YKHDJoltdl8",
-   "date": 1781924400,
    "kind": "쇼츠",
    "source": "youtube"
   }
