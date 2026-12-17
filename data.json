@@ -1,5 +1,5 @@
 {
- "updated": 1797391857,
+ "updated": 1797494463,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -5267,6 +5267,14 @@
  ],
  "videos": [
   {
+   "id": "KvzMvLTb2I8",
+   "title": "[12] 야근만담회 - Lotto",
+   "url": "https://www.youtube.com/watch?v=KvzMvLTb2I8",
+   "date": 1797492439,
+   "kind": "영상",
+   "source": "youtube"
+  },
+  {
    "id": "FC1NtyaDIWQ",
    "title": "우리가 함께 만들어 나갈 미래를 위해!ㅣ이터널 리턴 X DJMAX Respect V",
    "url": "https://www.youtube.com/shorts/FC1NtyaDIWQ",
@@ -5735,14 +5743,6 @@
    "title": "영겁의 시간을 지나... 이곳에 도래했도다!",
    "url": "https://www.youtube.com/shorts/eW7LOdz6ZDc",
    "date": 1782702000,
-   "kind": "쇼츠",
-   "source": "youtube"
-  },
-  {
-   "id": "zYOCy8r-gig",
-   "title": "경력 있는 신입 메이드 #이터널리턴 #시즌11 #스킨케어",
-   "url": "https://www.youtube.com/shorts/zYOCy8r-gig",
-   "date": 1782010800,
    "kind": "쇼츠",
    "source": "youtube"
   }
