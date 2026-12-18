@@ -1,5 +1,5 @@
 {
- "updated": 1797494463,
+ "updated": 1797565262,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -5267,6 +5267,14 @@
  ],
  "videos": [
   {
+   "id": "CQSZXhwcLkU",
+   "title": "[이터널 리턴 OST] Lilygarden - REMEDY (반설희)ㅣ이터널 리턴 x DJMAX RESPECT V 콜라보",
+   "url": "https://www.youtube.com/watch?v=CQSZXhwcLkU",
+   "date": 1797562825,
+   "kind": "영상",
+   "source": "youtube"
+  },
+  {
    "id": "KvzMvLTb2I8",
    "title": "[12] 야근만담회 - Lotto",
    "url": "https://www.youtube.com/watch?v=KvzMvLTb2I8",
@@ -5736,14 +5744,6 @@
    "url": "https://www.youtube.com/watch?v=8nN11hdQMt0",
    "date": 1783393200,
    "kind": "영상",
-   "source": "youtube"
-  },
-  {
-   "id": "eW7LOdz6ZDc",
-   "title": "영겁의 시간을 지나... 이곳에 도래했도다!",
-   "url": "https://www.youtube.com/shorts/eW7LOdz6ZDc",
-   "date": 1782702000,
-   "kind": "쇼츠",
    "source": "youtube"
   }
  ]
