@@ -1,5 +1,5 @@
 {
- "updated": 1797572460,
+ "updated": 1797651361,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -157,6 +157,18 @@
   }
  ],
  "skins": [
+  {
+   "id": "yt:QK0ZY9xpC50",
+   "title": "[ER] DIE IN | ER x DMRV",
+   "url": "https://www.youtube.com/shorts/QK0ZY9xpC50",
+   "date": 1797649204,
+   "source": "youtube",
+   "kind": "쇼츠",
+   "text": "이터널 리턴 x DJMAX RESPECT V 콜라보의 첫번째 스킨\n다인 시셀라를 소개합니다.\n\nFor collaboration with DJMAX RESPECT V \n© NEOWIZ All Rights Reserved.\n---\n▶ ER x DMRV 콜라보 안내\nhttps://event.playeternalreturn.com/S13/Collab_DMRV/Take_My_Hand\n#이터널리턴 #djmaxrespectv #콜라보레이션",
+   "chars": [
+    "시셀라"
+   ]
+  },
   {
    "id": "steam:737064457493020679",
    "title": "성전의 영웅 에스텔 - 신규 제작소 스킨 출시 안내",
@@ -5267,6 +5279,14 @@
  ],
  "videos": [
   {
+   "id": "QK0ZY9xpC50",
+   "title": "[ER] DIE IN | ER x DMRV",
+   "url": "https://www.youtube.com/shorts/QK0ZY9xpC50",
+   "date": 1797649204,
+   "kind": "쇼츠",
+   "source": "youtube"
+  },
+  {
    "id": "kxpSt9gFYoo",
    "title": "[12] 야근만담회 - Lotto",
    "url": "https://www.youtube.com/watch?v=kxpSt9gFYoo",
@@ -5736,14 +5756,6 @@
    "url": "https://www.youtube.com/shorts/tL0bJeqUjxU",
    "date": 1784343600,
    "kind": "쇼츠",
-   "source": "youtube"
-  },
-  {
-   "id": "rjncXt0Qb58",
-   "title": "루미아 섬에서의 3년, 데이터로 돌아보기 / 이터널 리턴 3주년",
-   "url": "https://www.youtube.com/watch?v=rjncXt0Qb58",
-   "date": 1783911600,
-   "kind": "영상",
    "source": "youtube"
   }
  ]
