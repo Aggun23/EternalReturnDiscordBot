@@ -1,5 +1,5 @@
 {
- "updated": 1797737162,
+ "updated": 1797822682,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -157,6 +157,19 @@
   }
  ],
  "skins": [
+  {
+   "id": "steam:448834719639930065",
+   "title": "ER x DMRV 스킨 미리보기ㅣ이터널 리턴 X DJMAX RESPECT V",
+   "url": "https://store.steampowered.com/news/app/1049590/view/448834719639930065?l=koreana",
+   "date": 1797822082,
+   "source": "steam",
+   "kind": "공지",
+   "text": "안녕하세요, 루미아 섬의 생존자 여러분.\n2026년 12월 23일(수), 이터널 리턴 X DJMAX RESPECT V 콜라보가 시작됩니다.\n새로운 영상을 통해 클리어&페일 X 데비&마를렌과 다인 시셀라 스킨을 미리 만나보세요!\n\nER x DMRV 콜라보의 자세한 내용은 아래 안내 페이지에서 확인해 주세요.\n▶ ER x DMRV 콜라보 안내 [바로 가기]",
+   "chars": [
+    "데비&마를렌",
+    "시셀라"
+   ]
+  },
   {
    "id": "yt:MCJcoigdNPk",
    "title": "Clear? Fail? | ER x DMRV",
