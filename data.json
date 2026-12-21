@@ -1,5 +1,5 @@
 {
- "updated": 1797822682,
+ "updated": 1797824463,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -169,6 +169,16 @@
     "데비&마를렌",
     "시셀라"
    ]
+  },
+  {
+   "id": "yt:arMZGn1iWTE",
+   "title": "ER x DMRV 스킨 미리보기ㅣ이터널 리턴 X DJMAX RESPECT V",
+   "url": "https://www.youtube.com/watch?v=arMZGn1iWTE",
+   "date": 1797822022,
+   "source": "youtube",
+   "kind": "영상",
+   "text": "2026년 12월 23일(수), 이터널 리턴 X DJMAX RESPECT V 콜라보가 시작됩니다.\nER x DMRV 콜라보의 자세한 내용은 아래 안내 페이지에서 확인해 주세요.\n\n▶ ER x DMRV 콜라보 안내 \nhttps://event.playeternalreturn.com/S13/Collab_DMRV/Take_My_Hand",
+   "chars": []
   },
   {
    "id": "yt:MCJcoigdNPk",
@@ -5304,6 +5314,14 @@
  ],
  "videos": [
   {
+   "id": "arMZGn1iWTE",
+   "title": "ER x DMRV 스킨 미리보기ㅣ이터널 리턴 X DJMAX RESPECT V",
+   "url": "https://www.youtube.com/watch?v=arMZGn1iWTE",
+   "date": 1797822022,
+   "kind": "영상",
+   "source": "youtube"
+  },
+  {
    "id": "MCJcoigdNPk",
    "title": "Clear? Fail? | ER x DMRV",
    "url": "https://www.youtube.com/shorts/MCJcoigdNPk",
@@ -5773,14 +5791,6 @@
    "url": "https://www.youtube.com/watch?v=wYyF-pCtki0",
    "date": 1784602800,
    "kind": "영상",
-   "source": "youtube"
-  },
-  {
-   "id": "i5EeakEpvJU",
-   "title": "마지막 바퀴(Final Lap) 인가요? #이터널리턴 #시즌11 #신규스킨",
-   "url": "https://www.youtube.com/shorts/i5EeakEpvJU",
-   "date": 1784516400,
-   "kind": "쇼츠",
    "source": "youtube"
   }
  ]
