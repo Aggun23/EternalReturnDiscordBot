@@ -93,7 +93,9 @@
     "448834719639929297",
     "448834719639929318",
     "448834719639929322",
-    "448834719639930065"
+    "448834719639930065",
+    "448834719639930608",
+    "448834719639930614"
   ],
   "seen_codes": [
     "BUNNYSUA1015",
@@ -102,7 +104,9 @@
     "GLORYBLAIR",
     "KGA26ESPORTS",
     "S13GLORYSTART",
-    "ER2026END"
+    "ER2026END",
+    "12DJMAXRESPECTV23",
+    "TOTHEMAXIMUM"
   ],
   "seen_videos": [
     "qqyZXu0gyIQ",
@@ -207,7 +211,8 @@
     "3996",
     "3998",
     "4006",
-    "4014"
+    "4014",
+    "4038"
   ],
   "patch_sent": [
     "official:13.1",
@@ -217,11 +222,12 @@
     "official:13.2c",
     "official:13.2d",
     "official:13.3",
-    "official:13.3a"
+    "official:13.3a",
+    "official:13.4"
   ],
   "official_ready": true,
   "official_fail": 0,
-  "gemini_model": "gemini-3.6-flash",
+  "gemini_model": "gemini-3.7-flash",
   "yt_api_scan": {
     "rules": 3,
     "at": 1797414358,

@@ -1,5 +1,5 @@
 {
- "updated": 1797824463,
+ "updated": 1797928773,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -16,6 +16,24 @@
   "판다왔쇼우": "쇼우"
  },
  "coupons": [
+  {
+   "code": "12DJMAXRESPECTV23",
+   "reward": "다인 시셀라 미안 (이모티콘) + 이벤트 조각팩 10개 + DMRV 토큰 5개 + 이벤트 교환 조각 2개 + XP 부스트 (1일)",
+   "valid": "2026년 12월 23일(수) 점검 후 ~ 2027년 2월 18일(목) 점검 전",
+   "expires": 1798037940,
+   "date": 1797928205,
+   "title": "이터널 리턴 X DJMAX RESPECT V 콜라보 이벤트 예고",
+   "url": "https://store.steampowered.com/news/app/1049590/view/448834719639930614?l=koreana"
+  },
+  {
+   "code": "TOTHEMAXIMUM",
+   "reward": "glory MAX -나의 최대치로 너와 함께할게- BGM & ENDGAME BGM",
+   "valid": "2026년 12월 23일(수) 점검 후 ~ 2027년 2월 18일(목) 점검 전",
+   "expires": 1798037940,
+   "date": 1797928205,
+   "title": "이터널 리턴 X DJMAX RESPECT V 콜라보 이벤트 예고",
+   "url": "https://store.steampowered.com/news/app/1049590/view/448834719639930614?l=koreana"
+  },
   {
    "code": "HOF2026ZEROJIN",
    "reward": "2024 내셔널 리그 우승 기념 이모티콘/프로필 아이콘 + 2,000 A코인 + 일반 시즌 조각팩 10개",
@@ -5032,6 +5050,13 @@
  ],
  "patches": [
   {
+   "id": "official:4038",
+   "title": "2026.12.23 - 13.4 패치노트",
+   "url": "https://playeternalreturn.com/posts/news/4038",
+   "date": 1797926400,
+   "kind": "패치노트"
+  },
+  {
    "id": "official:4014",
    "title": "13.3a 핫픽스",
    "url": "https://playeternalreturn.com/posts/news/4014",
@@ -5303,13 +5328,6 @@
    "url": "https://playeternalreturn.com/posts/news/3638",
    "date": 1781245740,
    "kind": "핫픽스"
-  },
-  {
-   "id": "official:3629",
-   "title": "2026.06.11 - 11.4 패치노트",
-   "url": "https://playeternalreturn.com/posts/news/3629",
-   "date": 1781078400,
-   "kind": "패치노트"
   }
  ],
  "videos": [
