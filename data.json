@@ -1,5 +1,5 @@
 {
- "updated": 1797928773,
+ "updated": 1798011665,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -5332,6 +5332,22 @@
  ],
  "videos": [
   {
+   "id": "0LMukNMu450",
+   "title": "인게임 이벤트 보기ㅣ이터널 리턴 X DJMAX RESPECT V",
+   "url": "https://www.youtube.com/shorts/0LMukNMu450",
+   "date": 1798010171,
+   "kind": "쇼츠",
+   "source": "youtube"
+  },
+  {
+   "id": "H2htRHGbP1w",
+   "title": "인게임 이벤트 보기ㅣ이터널 리턴 X DJMAX RESPECT V",
+   "url": "https://www.youtube.com/watch?v=H2htRHGbP1w",
+   "date": 1798010119,
+   "kind": "영상",
+   "source": "youtube"
+  },
+  {
    "id": "arMZGn1iWTE",
    "title": "ER x DMRV 스킨 미리보기ㅣ이터널 리턴 X DJMAX RESPECT V",
    "url": "https://www.youtube.com/watch?v=arMZGn1iWTE",
@@ -5792,22 +5808,6 @@
    "title": "시즌 12: 세일링을 소개합니다.",
    "url": "https://www.youtube.com/watch?v=E2Hvcg2VZxo",
    "date": 1785207600,
-   "kind": "영상",
-   "source": "youtube"
-  },
-  {
-   "id": "9QKfTbw9D4k",
-   "title": "지금 안 받으면 손해🔥스킨 2종 무료로 드려요",
-   "url": "https://www.youtube.com/shorts/9QKfTbw9D4k",
-   "date": 1784862000,
-   "kind": "쇼츠",
-   "source": "youtube"
-  },
-  {
-   "id": "wYyF-pCtki0",
-   "title": "영겁의 푸른 망령 비앙카 미리보기",
-   "url": "https://www.youtube.com/watch?v=wYyF-pCtki0",
-   "date": 1784602800,
    "kind": "영상",
    "source": "youtube"
   }
