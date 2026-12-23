@@ -1923,23 +1923,48 @@ def run_youtube(state, deliver, cfg, mode="normal", data=None, notify=True, info
 # ---------------------------------------------------------------- 명령어용 모음 데이터 (data.json)
 
 
+# 'A ~ B', 'A부터 B까지', 'A - B' 같은 기간 표시
+_RANGE_SEP = re.compile(r"[~∼〜～]|부터|\s[-–—]\s|[-–—](?=\s*20\d{2}\s*[./년-])")
+
+
 def parse_expiry(text, posted_ts=None):
-    """'2026.11.10(화) 23:59 (KST)까지', '10월 19일 05:00 (KST)까지', '~ 2026년 11월 26일(목) 점검 전까지'
-    같은 기한 문장 → 유닉스 시각. 시간이 없으면 그날 23:59, 못 읽으면 None."""
+    """'2026.11.10(화) 23:59 (KST)까지', '10월 19일 05:00 (KST)까지', '~ 2026년 11월 26일(목) 점검 전까지',
+    '2026년 12월 23일 점검 후 ~ 2027년 2월 18일 점검 전' 같은 기한 문장 → 마감 시각(유닉스).
+    기간이면 끝나는 날. 시간이 없으면 그날 23:59, 끝나는 날을 못 읽으면 None."""
     if not text:
         return None
     posted = datetime.fromtimestamp(posted_ts, KST) if posted_ts else datetime.now(KST)
+    tz = timezone.utc if re.search(r"\bUTC\b", text) else KST
+    sep = _RANGE_SEP.search(text)
+    if sep and "까지" not in text[:sep.start()]:
+        start = _parse_date(text[:sep.start()], posted, tz)
+        end = _parse_date(text[sep.end():], posted, tz, start)
+    else:
+        end = _parse_date(text, posted, tz)
+    return int(end[0].timestamp()) if end else None
+
+
+def _parse_date(text, posted, tz, start=None):
+    """글에서 처음 나오는 날짜 → (시각, 연도가 적혀 있었는지). 없으면 None.
+    start: 기간의 시작 (_parse_date 결과). 끝나는 쪽에 연도·월·날짜가 빠져 있으면 여기서 채움."""
     m = re.search(r"(20\d{2})\s*(?:[./-]|년)\s*(\d{1,2})\s*(?:[./-]|월)\s*(\d{1,2})", text)
     has_year = bool(m)
     if m:
         y, mo, d = map(int, m.groups())
     else:
         m = re.search(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일", text) or re.search(r"(?<![\d.:])(\d{1,2})[./](\d{1,2})(?![\d.:])", text)
-        if not m:
+        if m:
+            mo, d = map(int, m.groups())
+            y = start[0].year if start and start[1] else posted.year
+        elif start:
+            # '11월 10일 ~ 15일' / '11월 10일 09:00 ~ 23:59'
+            m = re.search(r"(?<!\d)(\d{1,2})\s*일(?!\s*(?:간|동안))", text)
+            if not m and not re.match(r"\s*(?:오전|오후)?\s*\d{1,2}\s*(?::\d{2}|시)", text):
+                return None
+            y, mo, d = start[0].year, start[0].month, int(m.group(1)) if m else start[0].day
+        else:
             return None
-        mo, d = map(int, m.groups())
-        y = posted.year
-    rest = text[m.end():]
+    rest = text[m.end():] if m else text
     t = re.search(r"(\d{1,2}):(\d{2})", rest)
     if t:
         hh, mm = int(t.group(1)), int(t.group(2))
@@ -1951,14 +1976,31 @@ def parse_expiry(text, posted_ts=None):
                 hh = int(t.group(2))
         else:
             hh, mm = 23, 59
-    tz = timezone.utc if re.search(r"\bUTC\b", text) else KST
     try:
         dt = datetime(y, mo, d, min(hh, 23), min(mm, 59), tzinfo=tz)
+        if not has_year:
+            if start and start[1]:
+                if dt.date() < start[0].date():
+                    dt = dt.replace(year=dt.year + 1)  # '2026년 12월 23일 ~ 2월 18일'
+            elif dt < posted - timedelta(days=7):
+                dt = dt.replace(year=dt.year + 1)  # 12월 공지에 '1월 5일까지' 같은 경우
     except ValueError:
         return None
-    if not has_year and dt < posted - timedelta(days=7):
-        dt = dt.replace(year=dt.year + 1)  # 12월 공지에 '1월 5일까지' 같은 경우
-    return int(dt.timestamp())
+    if start and dt.date() < start[0].date() and start[1]:
+        return None  # 끝나는 날이 시작보다 빠르면 잘못 읽은 것
+    return dt, has_year or bool(start and start[1])
+
+
+def refresh_expiry(data):
+    """저장해 둔 쿠폰의 마감 시각을 기한 글(valid)에서 다시 계산 (읽는 규칙을 고치면 예전 쿠폰도 같이 고쳐지게)."""
+    for c in data.get("coupons", []):
+        if not c.get("valid"):
+            continue
+        expires = parse_expiry(c["valid"], c.get("date"))
+        if expires != c.get("expires"):
+            show = lambda t: f"{datetime.fromtimestamp(t, KST):%Y-%m-%d %H:%M}" if t else "모름"
+            print(f"쿠폰 기한 고침: {c['code']}  {show(c.get('expires'))} → {show(expires)}")
+            c["expires"] = expires
 
 
 def _upsert(items, key_name, item):
@@ -2454,6 +2496,7 @@ def main(argv=None):
             n = merge_manual_coupons(data, info.get("coupons"))
             if mode == "check":
                 print(f"── 명령어 봇(Worker): 직접 등록 쿠폰 {n}개, 유튜브 알림 {'Worker가 보냄' if info.get('youtube') else '꺼짐'}")
+        refresh_expiry(data)
         run_coupon_reminders(state, data, deliver, cfg, mode)
         if cfg["channels"]:
             run_youtube(state, deliver, cfg, mode, data, notify=youtube_notify(cfg, info, state), info=info)
