@@ -183,7 +183,8 @@
     "H2htRHGbP1w",
     "0LMukNMu450",
     "XS7FL9HLH_Q",
-    "758Jw3yM7_4"
+    "758Jw3yM7_4",
+    "KtAmTo-wXj0"
   ],
   "yt_ready": [
     "UCEOaB76vS9RfiAwEzxB8QGw"
@@ -242,8 +243,8 @@
   "gemini_model": "gemini-3.7-flash",
   "yt_api_scan": {
     "rules": 3,
-    "at": 1797414358,
-    "videos": 2404,
+    "at": 1798019163,
+    "videos": 2415,
     "added": 0
   }
 }
