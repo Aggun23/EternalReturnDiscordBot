@@ -91,7 +91,7 @@ INNERTUBE_CLIENT = {"clientName": "WEB", "clientVersion": "2.20261106.00.00", "h
 BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
 
 DEFAULTS = {
-    "STEAM_KEYWORDS": "스킨,신규 캐릭터,실험체 관찰 보고서,누군가의 이야기",
+    "STEAM_KEYWORDS": "스킨,신규 캐릭터,신규 실험체,실험체 관찰 보고서,누군가의 이야기",
     "STEAM_PATCH_KEYWORDS": "패치노트,핫픽스,서버 점검,점검 안내,점검 완료,임시 점검,긴급 점검",
     "STEAM_EXCLUDE": "당첨자,오류,이상 현상",
     "SEASON_WINDOW_DAYS": "21",
@@ -307,6 +307,34 @@ def send_to(deliver, payload, to="main"):
         deliver(payload)
 
 
+class SendTracker:
+    """소식 여러 개를 하나씩 보냄. 하나가 실패해도 나머지는 계속 보내고, 실패한 것은 기록하지 않아서 다음 실행 때 다시 보내게 함."""
+
+    def __init__(self, what):
+        self.what = what
+        self.failed = []
+        self.streak = 0
+
+    def send(self, fn, title):
+        """보냈으면 True. 연속으로 SEND_GIVE_UP번 실패했으면 더 시도하지 않음."""
+        if self.streak >= SEND_GIVE_UP:
+            return False
+        try:
+            fn()
+        except Exception as e:
+            self.streak += 1
+            self.failed.append(e)
+            print(f"[오류] {self.what} 전송 실패: {title} — {e} (다음 실행 때 다시)")
+            return False
+        self.streak = 0
+        return True
+
+    def finish(self):
+        """실패가 있었으면 여기서 한꺼번에 알림 (실행 기록이 빨간불이 되게)."""
+        if self.failed:
+            raise RuntimeError(f"{self.what} {len(self.failed)}개를 못 보냈어요: {self.failed[-1]}")
+
+
 _PATCH_KEY_RE = re.compile(r"(\d+\.\d+)\s*([a-z])?\s*(?:패치\s*노트|핫픽스)", re.I)
 
 
@@ -336,6 +364,13 @@ COLOR_COUPON = 0xF1C40F
 PREVIEW_CHARS = 350
 MAX_VIDEOS_PER_POST = 2
 DAY = 86400
+SEASON_TEASER_DAYS = 60  # 새 시즌 예고가 이만큼 전부터 떠도 시즌 소식으로 봄
+WORKER_DOWN_AFTER = 2  # 명령어 봇(Worker)이 이만큼 연속으로 응답이 없으면 유튜브 알림을 여기서 대신 보냄
+WORKER_STALE = 3 * 3600  # Worker의 유튜브 확인 기록이 이만큼(초) 멈춰 있어도 응답 없음으로 봄
+VIDEO_MAX_AGE = 2 * DAY  # 대신 보낼 때 이보다 오래된 영상은 안 보냄 (Worker의 MAX_AGE와 같음)
+SEND_GIVE_UP = 3  # 한 번 실행에서 전송이 이만큼 연속으로 실패하면(디스코드 장애 등) 나머지는 다음 실행 때
+PATCH_RECHECK_DAYS = 7  # 올라온 지 이만큼 안 된 패치노트는 수정됐는지 2시간마다 다시 읽음
+PATCH_EMPTY_DAYS = 2  # 패치노트 본문이 비어 있으면 이 기간 동안은 저장하지 않고 다시 읽음
 
 NS = {
     "a": "http://www.w3.org/2005/Atom",
@@ -485,7 +520,8 @@ _CODE_RE = re.compile(
 )
 _REWARD_RE = re.compile(r"^(?:쿠폰\s*)?(?:rewards?|보상|리워드)\s*[:：]\s*(.+)$", re.I)
 _VALID_RE = re.compile(
-    r"^(?:쿠폰\s*)?(?:valid\s*(?:thru|through|until)|expires?|expiration|사용\s*기간|유효\s*기간|등록\s*기간|기간|기한)\s*[:：]\s*(.+)$",
+    r"^(?:쿠폰\s*)?(?:valid\s*(?:thru|through|until)|expires?|expiration|사용\s*기간|유효\s*기간|등록\s*기간|기간|기한)"
+    r"(?:\s*[:：]\s*|\s+(?=[~∼〜～]?\s*(?:20\d{2}\s*[./년-]|\d{1,2}\s*월\s*\d|\d{1,2}[./]\d{1,2}(?!\d))))(.+)$",  # '유효 기간 7월 16일 ~' 처럼 콜론이 없으면 바로 날짜가 와야 함
     re.I,
 )
 
@@ -495,21 +531,39 @@ def _looks_like_code(s):
     return sum(ch.isupper() or ch.isdigit() for ch in s) >= max(3, len(s) // 2)
 
 
+def _bare_code(line, prev, near):
+    """'쿠폰 번호:' 없이 코드만 있는 줄이면 그 코드. 표에서 왼쪽 칸이 '○○ 기념 쿠폰', 오른쪽 칸이 코드인 공지 등.
+    prev: 바로 앞 줄 (여기에 '쿠폰'이 있어야 코드로 봄), near: 바로 위에서 이런 코드를 이미 찾았는지 (표의 다음 줄)."""
+    code = re.sub(r"[^0-9A-Za-z가-힣]+$", "", line)
+    if not re.fullmatch(r"(?=.*[A-Z])[A-Z0-9]{6,30}", code):
+        return None
+    if re.search(r"\d", code):
+        return code if near or re.search(r"쿠폰|코드", prev) else None
+    return code if re.search(r"(?:쿠폰|쿠폰\s*(?:번호|코드))\s*[:：]?$", prev) else None  # 글자뿐이면 'KRAFTON' 같은 이름일 수 있어 더 엄격하게
+
+
 def extract_coupons(text):
     """본문에서 쿠폰 코드와 바로 뒤의 보상/기한 줄을 묶어서 뽑는다."""
     coupons = []
     current = None
-    for line in text.splitlines():
-        line = re.sub(r"^[^0-9A-Za-z가-힣]+", "", line.strip())  # 앞쪽 '- ', '🎫 ', '⏰ ' 같은 기호 제거
-        if not line:
-            continue
+    prev = last = ""
+    bare, bare_at = [], -9  # '쿠폰 번호:' 없이 적힌 쿠폰들, 마지막으로 찾은 줄
+    for n, raw in enumerate(l for l in text.splitlines() if re.search(r"[0-9A-Za-z가-힣]", l)):
+        line = re.sub(r"^[^0-9A-Za-z가-힣]+", "", raw.strip())  # 앞쪽 '- ', '🎫 ', '⏰ ' 같은 기호 제거
+        prev, last = last, line
         m = _CODE_RE.search(line)
-        if m and _looks_like_code(m.group(1)):
-            code = m.group(1)
+        code = m.group(1) if m and _looks_like_code(m.group(1)) else None
+        if not code and not raw.strip().startswith("#"):
+            code = _bare_code(line, prev, n - bare_at <= 3)
+            if code:
+                bare_at = n
+        if code:
             current = next((c for c in coupons if c["code"] == code), None)
             if current is None:
                 current = {"code": code, "reward": None, "valid": None}
                 coupons.append(current)
+                if bare_at == n:
+                    bare.append(current)
             continue
         if current is None:
             continue
@@ -520,6 +574,9 @@ def extract_coupons(text):
         v = _VALID_RE.match(line)
         if v and not current["valid"]:
             current["valid"] = v.group(1).strip()
+            if current in bare:  # 코드만 나열한 뒤 기한을 한 번만 적은 공지 → 위의 쿠폰들도 같은 기한
+                for c in bare:
+                    c["valid"] = c["valid"] or current["valid"]
     return coupons
 
 
@@ -534,6 +591,21 @@ _SEASON_RE = re.compile(
 
 def season_numbers(title):
     return [int(n) for m in _SEASON_RE.finditer(title or "") for n in m.groups() if n]
+
+
+def is_season_start(title):
+    """'13.0 패치노트' = 그 시즌이 시작하는 글."""
+    return any(m.group(3) for m in _SEASON_RE.finditer(title or ""))
+
+
+def in_season_window(season, date, days):
+    """새 시즌 소식으로 볼 기간인지. 예고가 일찍 떠도 시작 공지를 놓치지 않게, 시작(N.0 패치노트) 날부터 days일을 셈.
+    아직 시작 전이면 첫 예고부터 SEASON_TEASER_DAYS일까지."""
+    if "start" not in season:  # 이 규칙이 생기기 전에 기록된 시즌
+        return date - season["since"] <= days * DAY
+    if season["start"]:
+        return date - season["start"] <= days * DAY
+    return date - season["since"] <= max(days, SEASON_TEASER_DAYS) * DAY
 
 
 def initial_season(items):
@@ -558,10 +630,12 @@ def decide_steam(item, season, cfg, seen_codes):
     if nums and cfg["window_days"] > 0:
         top = max(nums)
         if top > season["num"]:
-            season.update(num=top, since=item["date"])
+            season.update(num=top, since=item["date"], start=item["date"] if is_season_start(title) else 0)
             in_window = True
-        elif top == season["num"] and item["date"] - season["since"] <= cfg["window_days"] * DAY:
-            in_window = True
+        elif top == season["num"]:
+            if is_season_start(title) and season.get("start") == 0:
+                season["start"] = item["date"]
+            in_window = in_season_window(season, item["date"], cfg["window_days"])
 
     if coupons:
         return True, "쿠폰 " + ", ".join(c["code"] for c in coupons), coupons, in_window
@@ -718,7 +792,9 @@ def run_steam(state, deliver, cfg, mode="normal", data=None, patch_mode="steam")
     seen_codes = set(state["seen_codes"])
     seen_videos = set(state["seen_videos"])
     new_items = [i for i in items if i["gid"] not in seen_gids]
+    tracker = SendTracker("Steam 공지")
     for item in new_items:
+        sent_key = None
         send, why, coupons, season_news = decide_steam(item, state["season"], cfg, seen_codes)
         rule = steam_patch_rule(item, coupons, patch_mode, state) if send else None
         if rule:
@@ -731,11 +807,13 @@ def run_steam(state, deliver, cfg, mode="normal", data=None, patch_mode="steam")
             else:
                 why += " · " + reason
                 key = patch_key(item["title"])
-                if key:
-                    state["patch_sent"].append(f"steam:{key}")
+                sent_key = f"steam:{key}" if key else None
         if send:
             payload, videos = build_news_payload(item, coupons, seen_videos, cfg["mention"], season_news)
-            send_to(deliver, payload, steam_channel(item, coupons))
+            if not tracker.send(lambda: send_to(deliver, payload, steam_channel(item, coupons)), item["title"]):
+                continue
+            if sent_key:
+                state["patch_sent"].append(sent_key)
             state["seen_videos"] += videos
             seen_videos.update(videos)
             codes = [c["code"] for c in coupons]
@@ -748,6 +826,7 @@ def run_steam(state, deliver, cfg, mode="normal", data=None, patch_mode="steam")
         state["seen_gids"].append(item["gid"])
     if not new_items:
         print("Steam: 새 공지 없음.")
+    tracker.finish()
 
 
 # ---------------------------------------------------------------- 공식 홈페이지 패치노트
@@ -823,11 +902,12 @@ def collect_official(data, items):
         _upsert(data["patches"], "id", {
             "id": f"official:{i['id']}", "title": i["title"], "url": i["url"], "date": i["date"],
             "kind": "핫픽스" if "핫픽스" in i["title"] else "패치노트",
-        })
+        }, refresh=("title",))
 
 
-def run_official(state, deliver, cfg, mode="normal", data=None):
-    """공식 홈페이지 패치노트·핫픽스 → 패치 채널. 목록을 가져오는 데 성공하면 True."""
+def run_official(state, deliver, cfg, mode="normal", data=None, fetched=None):
+    """공식 홈페이지 패치노트·핫픽스 → 패치 채널. 목록을 가져오는 데 성공하면 True.
+    fetched(list)를 주면 가져온 글 목록을 담아 줌 → main이 알림을 다 보낸 뒤 /패치노트 정리에 씀."""
     try:
         items = fetch_official_patches()
     except Exception as e:
@@ -849,11 +929,8 @@ def run_official(state, deliver, cfg, mode="normal", data=None):
     if not items:
         print("공식 홈페이지: 가져온 패치노트가 없어요.")
         return True
-    if mode == "normal":  # /패치노트 명령어용 정리본 (실패해도 알림에는 영향 없음)
-        try:
-            update_patchnotes(items, state, (data or {}).get("chars_extra", []))
-        except Exception as e:
-            print(f"[경고] 패치노트 정리 실패: {e}")
+    if fetched is not None:
+        fetched.extend(items)
 
     seen = set(state["seen_official"])
     if mode == "check":
@@ -876,12 +953,14 @@ def run_official(state, deliver, cfg, mode="normal", data=None):
         return True
 
     new = [i for i in items if i["id"] not in seen]
+    tracker = SendTracker("공식 패치노트")
     for item in new:
         key = patch_key(item["title"])
         if key and f"steam:{key}" in state["patch_sent"]:
             print(f"공식 패치노트 건너뜀: {item['title']} (공식 홈페이지가 안 열리던 동안 Steam 공지로 이미 보냄)")
         else:
-            send_to(deliver, official_payload(item, official_text(item)), "patch")
+            if not tracker.send(lambda: send_to(deliver, official_payload(item, official_text(item)), "patch"), item["title"]):
+                continue
             if key:
                 state["patch_sent"].append(f"official:{key}")
             print(f"공식 패치노트 전송: {item['title']}")
@@ -889,6 +968,7 @@ def run_official(state, deliver, cfg, mode="normal", data=None):
         state["seen_official"].append(item["id"])
     if not new:
         print("공식 홈페이지: 새 패치노트 없음.")
+    tracker.finish()
     return True
 
 
@@ -1129,8 +1209,9 @@ def save_patchnotes(notes, chars=()):
     print("patchnotes.json 갱신 (/패치노트 명령어용)")
 
 
-def update_patchnotes(items, state, extra_chars=()):
-    """공식 글 목록(items)에서 최근 패치 PATCH_KEEP개를 골라, 아직 정리 안 한 글을 쪼개서 저장하고 AI 요약을 붙인다."""
+def update_patchnotes(items, state, extra_chars=(), ai=True):
+    """공식 글 목록(items)에서 최근 패치 PATCH_KEEP개를 골라, 아직 정리 안 한 글을 쪼개서 저장하고 AI 요약을 붙인다.
+    ai=False: 원문 정리까지만 (요약은 따로 --summarize 로)."""
     notes = load_patchnotes()
     groups = {}
     for item in items:
@@ -1144,10 +1225,13 @@ def update_patchnotes(items, state, extra_chars=()):
     chars.update(alias_map())
     by_ver = {p["ver"]: p for p in notes["patches"]}
     changed = False
+    now = time.time()
+    recheck = int(now // 1800) % 4 == 0  # 30분마다 도니까 네 번에 한 번 = 2시간마다
     for ver in versions:
         patch = by_ver.setdefault(ver, {"ver": ver, "date": 0, "posts": [], "sections": []})
         for item in sorted(groups[ver], key=lambda i: i["date"]):
-            if any(p["id"] == item["id"] and p.get("pv") == PATCH_PARSER_VERSION for p in patch["posts"]):
+            old = next((p for p in patch["posts"] if p["id"] == item["id"] and p.get("pv") == PATCH_PARSER_VERSION), None)
+            if old and not (recheck and now - item["date"] < PATCH_RECHECK_DAYS * DAY):
                 continue
             try:
                 page = http_get(item["url"] + ("&" if "?" in item["url"] else "?") + "hl=ko-KR", retries=2).decode("utf-8", "replace")
@@ -1159,6 +1243,13 @@ def update_patchnotes(items, state, extra_chars=()):
             post = {"id": item["id"], "title": item["title"], "url": item["url"], "date": item["date"], "label": label,
                     "topic": topic, "hotfix": "핫픽스" in item["title"], "pv": PATCH_PARSER_VERSION}
             sections = build_sections(blocks, post, chars)
+            if old:  # 이미 정리한 글: 수정됐으면 바뀐 구역만 새로
+                if merge_edited(patch, old, post, sections):
+                    changed = True
+                continue
+            if not sections and now - item["date"] < PATCH_EMPTY_DAYS * DAY:
+                print(f"[경고] 패치노트 본문이 비어 있어요 ({item['title']}). 다음 실행 때 다시 읽어요.")
+                continue
             patch["posts"] = sorted([p for p in patch["posts"] if p["id"] != item["id"]] + [post], key=lambda p: p["date"])
             patch["sections"] = [s for s in patch["sections"] if s["p"] != item["id"]] + sections
             changed = True
@@ -1168,13 +1259,59 @@ def update_patchnotes(items, state, extra_chars=()):
     notes["patches"] = sorted((by_ver[v] for v in versions if by_ver[v]["posts"]), key=lambda p: p["date"], reverse=True)
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if api_key:
+    if api_key and ai:
         try:
             changed = summarize_pending(notes, state, api_key) or changed
         except Exception as e:
             print(f"[경고] AI 요약 실패 (원문 정리는 그대로 저장돼요): {e}")
     if changed:
         save_patchnotes(notes, chars.values())
+    return changed
+
+
+def merge_edited(patch, old, post, sections):
+    """다시 읽은 글(post, sections)을 저장된 것(old)과 비교해서, 바뀌었으면 고치고 True. 안 바뀐 구역의 AI 요약은 그대로 둔다."""
+    same = lambda s: json.dumps([s["k"], s["n"], s["w"], s["c"], s["l"], s.get("g")], ensure_ascii=False)
+    before = [s for s in patch["sections"] if s["p"] == old["id"]]
+    if len(sections) < len(before) / 2:
+        if sections or before:
+            print(f"[경고] 패치노트를 다시 읽었는데 내용이 확 줄어서 그대로 둬요 ({old['title']}: {len(before)} → {len(sections)}구역)")
+        return False
+    had = {}
+    for s in before:
+        had.setdefault(same(s), []).append(s)
+    fresh = []
+    for s in sections:
+        match = had.get(same(s))
+        if match:
+            prev = match.pop(0)
+            s.update({k: prev[k] for k in ("s", "d") if k in prev})
+        else:
+            fresh.append(s)
+    gone = sum(len(v) for v in had.values())
+    if not fresh and not gone and old["title"] == post["title"]:
+        return False
+    old.update({k: post[k] for k in ("title", "url", "label", "topic", "hotfix")})
+    patch["sections"] = [s for s in patch["sections"] if s["p"] != old["id"]] + sections
+    big = len(fresh) + gone >= max(5, len(sections) * 0.2)
+    if big:
+        old.pop("overall", None)  # 많이 바뀌었으면 글 전체 요약도 다시
+    if big or any(s["k"] in ("char", "item") for s in fresh):
+        for key in ("ai", "tries", "err"):
+            old.pop(key, None)
+    print(f"패치노트 수정 반영: {post['title']} (바뀌거나 새로 생긴 구역 {len(fresh)}, 없어진 구역 {gone})")
+    return True
+
+
+def summarize_saved(state):
+    """--summarize: 정리해 둔 patchnotes.json에서 아직 요약이 없는 글만 AI로 요약."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    notes = load_patchnotes()
+    if not api_key or not notes["patches"]:
+        return False
+    changed = summarize_pending(notes, state, api_key)
+    if changed:
+        save_patchnotes(notes)
     return changed
 
 
@@ -1842,7 +1979,9 @@ def video_coupons(video, seen_codes=()):
 
 def run_youtube(state, deliver, cfg, mode="normal", data=None, notify=True, info=None):
     """채널 하나가 실패해도 나머지는 계속한다.
-    notify=False: 유튜브는 Worker가 따로 보내는 중 → 여기서는 기록과 모음 데이터만 (보내지 않음)."""
+    notify=False: 유튜브는 Worker가 따로 보내는 중 → 여기서는 기록과 모음 데이터만 (보내지 않음).
+    notify=None: Worker가 응답이 없음 → 모음 데이터만 채우고 기록은 보류 (계속 응답이 없으면 여기서 보내야 하니까)."""
+    tracker = SendTracker("유튜브 영상")
     for spec in cfg["channels"]:
         try:
             cid = resolve_channel_id(spec, state["yt_ids"])
@@ -1882,6 +2021,9 @@ def run_youtube(state, deliver, cfg, mode="normal", data=None, notify=True, info
             continue
 
         seen = set(state["seen_videos"])
+        if notify is None:
+            print(f"유튜브 {name}: 명령어 봇(Worker)이 응답이 없어서 기록을 미뤘어요. 계속 그러면 여기서 대신 보내요.")
+            continue
         if not notify:
             state["seen_videos"] += [v["id"] for v in videos if v["id"] not in seen]
             state["seen_codes"] += [c["code"] for v in videos for c in video_coupons(v, set(state["seen_codes"]))]
@@ -1905,19 +2047,27 @@ def run_youtube(state, deliver, cfg, mode="normal", data=None, notify=True, info
             coupons = video_coupons(v, set(state["seen_codes"]))
             if coupons:  # 쇼츠 설명에 쿠폰이 있으면 필터와 상관없이 보냄
                 send, why = True, "쿠폰 " + ", ".join(c["code"] for c in coupons)
-                state["seen_codes"] += [c["code"] for c in coupons]
+            to = video_route(v, coupons, cfg)
+            published = _iso_ts(v["published"])
+            if send and state.get("worker_youtube"):  # Worker 대신 보내는 중
+                if published and time.time() - published > VIDEO_MAX_AGE:
+                    send, why = False, "올라온 지 오래된 영상"
+                elif already_posted(deliver, v["id"], to):
+                    send, why = False, "이미 채널에 올라와 있음"
             if send:
-                to = video_route(v, coupons, cfg)
-                send_to(deliver, video_payload(v, coupons, cfg["mention"], skin=to == "skin"), to)
+                if not tracker.send(lambda: send_to(deliver, video_payload(v, coupons, cfg["mention"], skin=to == "skin"), to), v["title"]):
+                    continue
                 print(f"유튜브 전송: {name} - {v['title']} ({why}{' → 스킨 채널' if to == 'skin' else ''})")
                 new += 1
                 time.sleep(1)
             else:
                 print(f"유튜브 건너뜀: {v['title']} ({why})")
+            state["seen_codes"] += [c["code"] for c in coupons]
             state["seen_videos"].append(v["id"])
             seen.add(v["id"])
         if not new:
             print(f"유튜브 {name}: 보낼 새 영상 없음.")
+    tracker.finish()
 
 
 # ---------------------------------------------------------------- 명령어용 모음 데이터 (data.json)
@@ -1994,25 +2144,45 @@ def _parse_date(text, posted, tz, start=None):
 def refresh_expiry(data):
     """저장해 둔 쿠폰의 마감 시각을 기한 글(valid)에서 다시 계산 (읽는 규칙을 고치면 예전 쿠폰도 같이 고쳐지게)."""
     for c in data.get("coupons", []):
-        if not c.get("valid"):
+        if not c.get("valid") or not c.get("date"):  # 올린 날짜를 모르면 연도를 다시 추측하지 않음 (지난 쿠폰이 내년 것으로 되살아나지 않게)
             continue
-        expires = parse_expiry(c["valid"], c.get("date"))
+        expires = parse_expiry(c["valid"], c.get("from") or c["date"])
         if expires != c.get("expires"):
             show = lambda t: f"{datetime.fromtimestamp(t, KST):%Y-%m-%d %H:%M}" if t else "모름"
             print(f"쿠폰 기한 고침: {c['code']}  {show(c.get('expires'))} → {show(expires)}")
             c["expires"] = expires
 
 
-def _upsert(items, key_name, item):
-    """같은 키가 있으면 빈 칸만 채우고, 없으면 추가."""
+def _upsert(items, key_name, item, refresh=()):
+    """같은 키가 있으면 빈 칸만 채우고, 없으면 추가. refresh에 적은 칸은 내용이 바뀌었으면 새 것으로 (공지가 수정된 경우)."""
     for old in items:
         if old.get(key_name) == item[key_name]:
             for k, v in item.items():
-                if v not in (None, "") and old.get(k) in (None, ""):
+                if v not in (None, "", 0) and (old.get(k) in (None, "", 0) or k in refresh):
                     old[k] = v
             return old
     items.append(item)
     return item
+
+
+def _upsert_coupon(coupons, item):
+    """공지·영상에서 읽은 쿠폰. 같은 쿠폰이 이미 있으면 더 최근 글(또는 수정된 글)의 기한·보상으로 바꿈.
+    from = 지금 적혀 있는 기한·보상을 가져온 글의 날짜."""
+    old = next((c for c in coupons if c["code"] == item["code"]), None)
+    if old is None:
+        coupons.append(item)
+        return item
+    old = _upsert(coupons, "code", item)
+    if old.get("source") == "manual" or (item.get("date") or 0) < (old.get("from") or old.get("date") or 0):
+        return old
+    if item.get("reward"):
+        old["reward"] = item["reward"]
+    if item.get("valid") and item["valid"] != old.get("valid"):
+        print(f"쿠폰 기한이 바뀜: {item['code']}  {old.get('valid')} → {item['valid']}")
+        old["valid"], old["expires"] = item["valid"], item["expires"]
+    if (item.get("date") or 0) > (old.get("date") or 0):
+        old["from"] = item["date"]
+    return old
 
 
 def _learn(data, title):
@@ -2028,7 +2198,7 @@ def collect_steam(data, items, patches=True):
         text = bbcode_to_text(raw)
         _learn(data, title)
         for c in extract_coupons(text):
-            _upsert(data["coupons"], "code", {
+            _upsert_coupon(data["coupons"], {
                 "code": c["code"], "reward": c["reward"], "valid": c["valid"],
                 "expires": parse_expiry(c["valid"], i["date"]),
                 "date": i["date"], "title": title, "url": i["url"],
@@ -2037,10 +2207,10 @@ def collect_steam(data, items, patches=True):
             _upsert(data["skins"], "id", {
                 "id": f"steam:{gid}", "title": title, "url": i["url"], "date": i["date"],
                 "source": "steam", "kind": "공지", "text": _clip(text, 300),
-            })
+            }, refresh=("title", "text"))
         kind = "핫픽스" if "핫픽스" in title else "패치노트" if re.search(r"패치\s*노트", title) else None
         if kind and patches:  # 패치노트를 공식 홈페이지에서 받을 땐 collect_official이 채움
-            _upsert(data["patches"], "id", {"id": gid, "title": title, "url": i["url"], "date": i["date"], "kind": kind})
+            _upsert(data["patches"], "id", {"id": gid, "title": title, "url": i["url"], "date": i["date"], "kind": kind}, refresh=("title",))
         for vid in youtube_ids_in(raw):
             _upsert(data["videos"], "id", {
                 "id": vid, "title": title, "url": watch_url(vid), "date": i["date"], "kind": "영상", "source": "steam",
@@ -2060,7 +2230,7 @@ def collect_youtube(data, videos, cfg):
         kind = "쇼츠" if v["is_short"] else "영상"
         date = _iso_ts(v["published"])
         for c in video_coupons(v):
-            _upsert(data["coupons"], "code", {
+            _upsert_coupon(data["coupons"], {
                 "code": c["code"], "reward": c["reward"], "valid": c["valid"],
                 "expires": parse_expiry(c["valid"], date),
                 "date": date, "title": v["title"], "url": v["url"],
@@ -2171,16 +2341,34 @@ def merge_manual_coupons(data, manual):
     return len(manual)
 
 
+def worker_alive(info, now=None):
+    """Worker가 응답하고, 유튜브를 맡고 있다면 실제로 확인도 하고 있는지."""
+    if info is None:
+        return False
+    checked = info.get("checked") or 0  # 마지막으로 유튜브를 확인한 기록 (예전 worker.js에는 없음 → 살아 있다고 봄)
+    return not (info.get("youtube") and checked and (now or time.time()) - checked > WORKER_STALE)
+
+
 def youtube_notify(cfg, info, state):
-    """여기(GitHub 봇)서 유튜브 알림을 보낼지. auto면 Worker가 유튜브를 맡고 있을 땐 안 보냄."""
+    """여기(GitHub 봇)서 유튜브 알림을 보낼지. auto면 Worker가 유튜브를 맡고 있을 땐 안 보냄.
+    None = Worker가 응답이 없어서 보류. WORKER_DOWN_AFTER번 연속이면 True(여기서 대신 보냄)."""
     mode = cfg["yt_notify"]
     if mode in ("off", "false", "0", "no"):
         return False
     if mode in ("on", "true", "1", "yes") or not cfg["worker_url"]:
+        state.pop("worker_youtube", None)
         return True
-    if info is not None:
+    if worker_alive(info):
         state["worker_youtube"] = bool(info.get("youtube"))
-    return not state.get("worker_youtube", False)  # Worker 확인이 잠깐 실패하면 지난번 상태대로
+        state.pop("worker_fail", None)
+        return not state["worker_youtube"]
+    if not state.get("worker_youtube"):
+        return True
+    state["worker_fail"] = state.get("worker_fail", 0) + 1
+    if state["worker_fail"] < WORKER_DOWN_AFTER:
+        return None
+    print(f"[경고] 명령어 봇(Worker)이 {state['worker_fail']}번 연속 응답이 없어서 유튜브 알림을 여기서 대신 보내요. Cloudflare를 확인해 주세요.")
+    return True
 
 
 def run_handoff(state, info, deliver, cfg, mode="normal"):
@@ -2194,15 +2382,18 @@ def run_handoff(state, info, deliver, cfg, mode="normal"):
         return
     if mode == "test":
         return
+    tracker = SendTracker("Worker가 넘긴 영상")
     for v in todo:
         video = _worker_video(v)
         coupons = video_coupons(video)
         to = v.get("target") if v.get("target") in ("skin", "video") else video_route(video, coupons, cfg)
-        send_to(deliver, video_payload(video, coupons, cfg["mention"], skin=to == "skin"), to)
+        if not tracker.send(lambda: send_to(deliver, video_payload(video, coupons, cfg["mention"], skin=to == "skin"), to), video["title"]):
+            continue
         state["handoff_sent"].append(v["id"])
         state["seen_codes"] += [c["code"] for c in coupons]
         print(f"유튜브 대신 전송 (Worker가 못 보낸 영상): {video['title']}")
         time.sleep(1)
+    tracker.finish()
 
 
 # ---------------------------------------------------------------- 쿠폰 마감 알림
@@ -2218,7 +2409,7 @@ def due_reminders(state, data, hours, now=None):
     due = [
         c for c in data.get("coupons", [])
         if c.get("expires") and now < c["expires"] <= now + hours * 3600
-        and c["code"] not in done
+        and (c["code"] not in done or (c.get("reminded_for") and c["expires"] - c["reminded_for"] >= DAY))  # 기한이 늘어났으면 다시 알림
         and c["expires"] - (c.get("date") or 0) > hours * 3600 * 1.5
     ]
     return sorted(due, key=lambda c: c["expires"])
@@ -2253,11 +2444,15 @@ def run_coupon_reminders(state, data, deliver, cfg, mode="normal", now=None):
         return
     if mode == "test":
         return
+    tracker = SendTracker("쿠폰 마감 알림")
     for c in due:
-        deliver(reminder_payload(c, cfg["mention"], now))
+        if not tracker.send(lambda: deliver(reminder_payload(c, cfg["mention"], now)), c["code"]):
+            continue
         state["reminded"].append(c["code"])
+        c["reminded_for"] = c["expires"]
         print(f"쿠폰 마감 알림: {c['code']}")
         time.sleep(1)
+    tracker.finish()
 
 
 # ---------------------------------------------------------------- 보내기 / 기록
@@ -2303,6 +2498,26 @@ def target_for(channel_id, token, webhook):
     return None
 
 
+class DiscordRejected(RuntimeError):
+    """디스코드가 글 내용을 거절함 (HTTP 400/413). 그대로 다시 보내면 계속 거절당함."""
+
+
+def plain_payload(payload):
+    """카드(임베드)를 빼고 글자와 링크만 남긴 글. 카드 내용이 거절당했을 때 씀."""
+    lines = [payload.get("content") or ""]
+    for e in payload.get("embeds") or []:
+        lines += [f"**{e['title']}**" if e.get("title") else "", e["url"] if str(e.get("url") or "").startswith("http") else ""]
+        if "```" in (e.get("description") or ""):  # 쿠폰 코드는 빠지면 안 됨
+            lines.append(e["description"])
+    return {"content": _clip("\n".join(x for x in lines if x) or "새 소식", 1900), "allowed_mentions": payload.get("allowed_mentions") or {"parse": []}}
+
+
+def already_posted(deliver, video_id, to):
+    """그 영상을 봇이 이미 채널에 올렸는지 (최근 글 50개에서 찾음). 확인할 수 없으면 False."""
+    check = getattr(deliver, "posted", None)
+    return bool(check and check(video_id, to))
+
+
 class Outbox:
     """소식 종류별로 보낼 채널을 고름. 전용 채널이 없으면: skin → video → main, patch → main."""
 
@@ -2313,6 +2528,19 @@ class Outbox:
         self.targets = targets
         self.dry_run = dry_run
         self.profile = profile or {}
+        self._recent = {}
+
+    def posted(self, video_id, to):
+        target = self.targets.get(self.resolve(to))
+        if not target or target[0] != "bot":
+            return False
+        if target[1] not in self._recent:
+            try:
+                self._recent[target[1]] = recent_bot_posts(target[1], target[2])
+            except Exception as e:
+                print(f"[경고] 채널의 최근 글을 못 읽었어요: {e}")
+                self._recent[target[1]] = ""
+        return video_id in self._recent[target[1]]
 
     def resolve(self, to):
         while to != "main" and not self.targets.get(to):
@@ -2324,10 +2552,28 @@ class Outbox:
         if self.dry_run:
             print(f"[{self.NAMES.get(to, to)}] " + json.dumps(payload, ensure_ascii=False, indent=2))
         else:
-            send_discord(self.targets[to], payload, self.profile)
+            try:
+                send_discord(self.targets[to], payload, self.profile)
+            except DiscordRejected as e:
+                print(f"[경고] 디스코드가 글을 거절해서 글자와 링크만 보내요: {e}")
+                try:
+                    send_discord(self.targets[to], plain_payload(payload), self.profile)
+                except DiscordRejected as e2:  # 이래도 거절이면 몇 번을 보내도 안 되니 넘어감 (계속 붙잡고 있지 않게)
+                    print(f"[오류] 글자와 링크만으로도 거절당해서 이 소식은 건너뛰어요: {e2}")
 
     def __call__(self, payload):
         self.route(payload, "main")
+
+
+def recent_bot_posts(channel_id, token):
+    """채널의 최근 글 50개 중 봇이 올린 것 (영상 ID가 들어 있는지 보는 용도)."""
+    req = urllib.request.Request(
+        f"https://discord.com/api/v10/channels/{channel_id}/messages?limit=50",
+        headers={"Authorization": f"Bot {token}", "User-Agent": DISCORD_USER_AGENT},
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        posts = json.loads(resp.read().decode("utf-8"))
+    return json.dumps([m for m in posts if (m.get("author") or {}).get("bot")], ensure_ascii=False)
 
 
 def send_discord(target, payload, profile=None):
@@ -2366,7 +2612,8 @@ def send_bot_message(channel_id, token, payload):
                      "채널 보기·메시지 보내기·링크 첨부가 허용돼 있는지 확인해 주세요.",
                 404: "채널 ID가 틀렸어요.",
             }.get(e.code, "")
-            raise RuntimeError(f"봇 메시지 전송 실패 (HTTP {e.code}) {hint} {raw[:200]!r}") from None
+            kind = DiscordRejected if e.code in (400, 413) else RuntimeError
+            raise kind(f"봇 메시지 전송 실패 (HTTP {e.code}) {hint} {raw[:200]!r}") from None
     raise RuntimeError("봇 메시지 전송 실패: 재시도 횟수 초과")
 
 
@@ -2391,7 +2638,8 @@ def send_webhook(url, payload):
                     wait = 2.0
                 time.sleep(wait + 0.5)
                 continue
-            raise RuntimeError(f"웹훅 전송 실패 (HTTP {e.code}): {body[:300]!r}") from None
+            kind = DiscordRejected if e.code in (400, 413) else RuntimeError
+            raise kind(f"웹훅 전송 실패 (HTTP {e.code}): {body[:300]!r}") from None
     raise RuntimeError("웹훅 전송 실패: 재시도 횟수 초과")
 
 
@@ -2449,9 +2697,15 @@ def main(argv=None):
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--check", action="store_true", help="보냄/건너뜀 목록만 출력")
     group.add_argument("--test", action="store_true", help="최신 패치노트 1개 + 필터를 통과하는 최신 공지 1개 + 영상 1개를 강제로 전송")
+    group.add_argument("--summarize", action="store_true", help="알림은 안 보내고, 정리해 둔 패치노트의 AI 요약만")
     ap.add_argument("--dry-run", action="store_true", help="전송하지 않고 내용만 출력")
     args = ap.parse_args(argv)
     mode = "check" if args.check else "test" if args.test else "normal"
+    if args.summarize:
+        state = load_state()
+        summarize_saved(state)
+        save_state(state)
+        return
 
     token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
     env = lambda name: os.environ.get(name, "").strip()
@@ -2472,47 +2726,60 @@ def main(argv=None):
 
     state = load_state()
     data = load_data()
-    steam_error = None
+    errors = []
+
+    def step(name, fn, *a, **k):
+        """한 단계가 실패해도 다음 단계는 계속. 실패는 모아 뒀다가 맨 끝에 실행 실패로 표시."""
+        try:
+            return fn(*a, **k)
+        except Exception as e:
+            errors.append(name)
+            print(f"[오류] {name}: {e}")
+            return None
+
+    fetched = []  # 공식 홈페이지 패치노트 목록
     try:
         # 패치노트·핫픽스: 공식 홈페이지에서 (PATCH_SOURCE=steam 이면 예전처럼 Steam 공지에서)
         patch_mode = "steam"
         if cfg["patch_source"] == "official":
-            try:
-                official_ok = run_official(state, deliver, cfg, mode, data)
-            except Exception as e:
-                official_ok = False
-                print(f"[오류] 공식 홈페이지 패치노트: {e}")
+            official_ok = step("공식 홈페이지 패치노트", run_official, state, deliver, cfg, mode, data, fetched)
             patch_mode = ("official" if official_ok
                           else "fallback" if state["official_fail"] >= OFFICIAL_FALLBACK_AFTER else "defer")
             if patch_mode == "fallback":
                 print("  → 공식 홈페이지가 계속 안 열려서, 그동안은 Steam 패치노트 공지로 대신 보내요.")
-        try:
-            run_steam(state, deliver, cfg, mode, data, patch_mode)
-        except Exception as e:
-            steam_error = e
-            print(f"[오류] Steam: {e}")
+        step("Steam", run_steam, state, deliver, cfg, mode, data, patch_mode)
         info = fetch_worker(cfg)
         if info is not None:
             n = merge_manual_coupons(data, info.get("coupons"))
             if mode == "check":
                 print(f"── 명령어 봇(Worker): 직접 등록 쿠폰 {n}개, 유튜브 알림 {'Worker가 보냄' if info.get('youtube') else '꺼짐'}")
         refresh_expiry(data)
-        run_coupon_reminders(state, data, deliver, cfg, mode)
+        step("쿠폰 마감 알림", run_coupon_reminders, state, data, deliver, cfg, mode)
         if cfg["channels"]:
-            run_youtube(state, deliver, cfg, mode, data, notify=youtube_notify(cfg, info, state), info=info)
+            step("유튜브", run_youtube, state, deliver, cfg, mode, data, notify=youtube_notify(cfg, info, state), info=info)
             try:
                 run_youtube_scan(state, data, cfg, mode)
             except Exception as e:
                 print(f"[경고] 유튜브 전체 훑기: {e}")
         if info is not None:
-            run_handoff(state, info, deliver, cfg, mode)
+            step("Worker가 넘긴 영상", run_handoff, state, info, deliver, cfg, mode)
+        if fetched and mode == "normal":
+            # /패치노트 명령어용 정리본. 오래 걸릴 수 있어서 알림을 다 보낸 뒤에 함 (실패해도 알림에는 영향 없음)
+            if not args.dry_run:
+                save_state(state)  # 요약하다 멈춰도 보낸 기록은 남게
+            try:
+                # 워크플로가 PATCHNOTE_AI=later를 주면 요약은 다음 단계(--summarize)에서
+                update_patchnotes(fetched, state, data.get("chars_extra", []), ai=env("PATCHNOTE_AI").lower() != "later")
+            except Exception as e:
+                print(f"[경고] 패치노트 정리 실패: {e}")
     finally:
         if mode == "normal" and not args.dry_run:
             save_state(state)
             if save_data(data, state):
                 print("data.json 갱신 (명령어 봇용 모음 데이터)")
 
-    if steam_error:
+    if errors:
+        print("이번 실행에서 실패한 단계: " + ", ".join(errors))
         sys.exit(1)
 
 
