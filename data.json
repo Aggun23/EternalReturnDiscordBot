@@ -1,5 +1,5 @@
 {
- "updated": 1798428971,
+ "updated": 1798643167,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -23,7 +23,8 @@
    "expires": 1798729140,
    "date": 1798114927,
    "title": "[루미아 개발 일지] 이터널 리턴 크리에이티브 디렉터 이리3입니다",
-   "url": "https://store.steampowered.com/news/app/1049590/view/448834719639931232?l=koreana"
+   "url": "https://store.steampowered.com/news/app/1049590/view/448834719639931232?l=koreana",
+   "reminded_for": 1798729140
   },
   {
    "code": "12DJMAXRESPECTV23",
@@ -53,7 +54,8 @@
    "title": "직접 등록",
    "url": null,
    "source": "manual",
-   "by": "Faublean"
+   "by": "Faublean",
+   "reminded_for": 1798729140
   },
   {
    "code": "ESPORTSOF2026",
@@ -64,7 +66,8 @@
    "title": "직접 등록",
    "url": null,
    "source": "manual",
-   "by": "Faublean"
+   "by": "Faublean",
+   "reminded_for": 1798729140
   },
   {
    "code": "ER2026END",
