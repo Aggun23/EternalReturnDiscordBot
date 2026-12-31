@@ -398,6 +398,7 @@ SEASON_TEASER_DAYS = 60  # 새 시즌 예고가 이만큼 전부터 떠도 시�
 WORKER_DOWN_AFTER = 2  # 명령어 봇(Worker)이 이만큼 연속으로 응답이 없으면 유튜브 알림을 여기서 대신 보냄
 WORKER_STALE = 3 * 3600  # Worker의 유튜브 확인 기록이 이만큼(초) 멈춰 있어도 응답 없음으로 봄
 VIDEO_MAX_AGE = 2 * DAY  # 대신 보낼 때 이보다 오래된 영상은 안 보냄 (Worker의 MAX_AGE와 같음)
+REMIND_PER_POST = 8  # 기한이 같은 쿠폰을 마감 알림 글 하나에 몇 개까지 묶을지
 SEND_GIVE_UP = 3  # 한 번 실행에서 전송이 이만큼 연속으로 실패하면(디스코드 장애 등) 나머지는 다음 실행 때
 PATCH_RECHECK_DAYS = 7  # 올라온 지 이만큼 안 된 패치노트는 수정됐는지 2시간마다 다시 읽음
 PATCH_EMPTY_DAYS = 2  # 패치노트 본문이 비어 있으면 이 기간 동안은 저장하지 않고 다시 읽음
@@ -2445,17 +2446,34 @@ def due_reminders(state, data, hours, now=None):
     return sorted(due, key=lambda c: c["expires"])
 
 
-def reminder_payload(c, mention="", now=None):
+def group_by_deadline(coupons):
+    """마감 시각이 똑같은 쿠폰끼리 묶음 (멘션이 한 번만 가게). 한 글에 REMIND_PER_POST개까지."""
+    groups = {}
+    for c in coupons:
+        groups.setdefault(c["expires"], []).append(c)
+    return [g[i:i + REMIND_PER_POST] for g in groups.values() for i in range(0, len(g), REMIND_PER_POST)]
+
+
+def reminder_payload(coupons, mention="", now=None):
+    """마감 시각이 같은 쿠폰들(1개 이상)의 마감 알림 글 하나."""
     now = now or time.time()
-    left = max(1, round((c["expires"] - now) / 3600))
-    lines = [f"```\n{c['code']}\n```"]
-    if c.get("reward"):
-        lines.append(f"**보상** {c['reward']}")
-    lines.append(f"**마감** <t:{c['expires']}:f> (<t:{c['expires']}:R>)")
-    if c.get("url"):
-        lines.append(f"[{'영상 보기' if 'youtu' in c['url'] else '공지 보기'}]({c['url']})")
+    expires = coupons[0]["expires"]
+    left = max(1, round((expires - now) / 3600))
+    many = len(coupons) > 1
+    deadline = f"**마감** <t:{expires}:f> (<t:{expires}:R>)"
+    lines = []
+    for c in coupons:
+        lines.append(f"```\n{c['code']}\n```")
+        if c.get("reward"):
+            lines.append(f"**보상** {_clip(c['reward'], 250) if many else c['reward']}")
+        if not many:
+            lines.append(deadline)
+        if c.get("url"):
+            lines.append(f"[{'영상 보기' if 'youtu' in c['url'] else '공지 보기'}]({c['url']})")
+    if many:
+        lines += ["", deadline]  # 다 같은 기한이라 맨 아래에 한 번만
     lines.append(say("redeem"))
-    line = say("remind", c["code"], code=f"`{c['code']}`", hours=left)
+    line = say("remind", "".join(c["code"] for c in coupons), code=", ".join(f"`{c['code']}`" for c in coupons), hours=left)
     return {
         "content": f"{mention} {line}".strip(),
         "embeds": [{"title": say("remind_title"), "description": "\n".join(lines), "color": COLOR_COUPON}],
@@ -2475,12 +2493,14 @@ def run_coupon_reminders(state, data, deliver, cfg, mode="normal", now=None):
     if mode == "test":
         return
     tracker = SendTracker("쿠폰 마감 알림")
-    for c in due:
-        if not tracker.send(lambda: deliver(reminder_payload(c, cfg["mention"], now)), c["code"]):
+    for group in group_by_deadline(due):  # 기한이 똑같은 쿠폰은 한 글로
+        codes = ", ".join(c["code"] for c in group)
+        if not tracker.send(lambda: deliver(reminder_payload(group, cfg["mention"], now)), codes):
             continue
-        state["reminded"].append(c["code"])
-        c["reminded_for"] = c["expires"]
-        print(f"쿠폰 마감 알림: {c['code']}")
+        for c in group:
+            state["reminded"].append(c["code"])
+            c["reminded_for"] = c["expires"]
+        print(f"쿠폰 마감 알림: {codes}")
         time.sleep(1)
     tracker.finish()
 
