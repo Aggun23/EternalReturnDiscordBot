@@ -1,5 +1,5 @@
 {
- "updated": 1798644961,
+ "updated": 1798860659,
  "season": {
   "num": 13,
   "since": 1793606942
@@ -187,6 +187,18 @@
   }
  ],
  "skins": [
+  {
+   "id": "yt:ng8JSXKpaAw",
+   "title": "새해를 맞이하는 영애님 오십니다. #이터널리턴 #시즌13 #신규스킨",
+   "url": "https://www.youtube.com/shorts/ng8JSXKpaAw",
+   "date": 1798858813,
+   "source": "youtube",
+   "kind": "쇼츠",
+   "text": "마침내 루치아의 첫번째 스킨 티타임 레이디 루치아가 여러분을 만날 준비를 하고 있습니다.\n\n※티타임 레이디 루치아는 13.5 업데이트 이후 만나실 수 있습니다.",
+   "chars": [
+    "루치아"
+   ]
+  },
   {
    "id": "steam:448834719639930065",
    "title": "ER x DMRV 스킨 미리보기ㅣ이터널 리턴 X DJMAX RESPECT V",
@@ -5343,6 +5355,14 @@
   }
  ],
  "videos": [
+  {
+   "id": "ng8JSXKpaAw",
+   "title": "새해를 맞이하는 영애님 오십니다. #이터널리턴 #시즌13 #신규스킨",
+   "url": "https://www.youtube.com/shorts/ng8JSXKpaAw",
+   "date": 1798858813,
+   "kind": "쇼츠",
+   "source": "youtube"
+  },
   {
    "id": "smavVRQZvME",
    "title": "브리핑룸에서 다 같이 춤춰요!ㅣ이터널 리턴 X DJMAX RESPECT V",
